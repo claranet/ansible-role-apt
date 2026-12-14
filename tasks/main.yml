@@ -1,11 +1,4 @@
 ---
-- name: "Installing required packages"
-  ansible.builtin.apt:
-    pkg: "{{ item }}"
-    state: present
-    cache_valid_time: "{{ apt_cache_valid_time }}"
-  loop: "{{ _apt_required_packages }}"
-
 - name: "Ensure directory structure exists"
   ansible.builtin.file:
     path: "/{{ item.path }}"
@@ -24,11 +17,18 @@
     - item.state == "file"
     - item.path != "etc/apt/sources.list.d/99ansible.sources"
 
+- name: "Installing required packages"
+  ansible.builtin.apt:
+    pkg: "{{ item }}"
+    state: present
+    cache_valid_time: "{{ apt_cache_valid_time }}"
+  loop: "{{ _apt_required_packages }}"
+
 - name: "Manage apt repositories"
   ansible.builtin.include_tasks: "apt_repositories.yml"
   when:
     - not apt_keys
-    - apt_repositories
+    - apt_repositories | > 0
   loop: "{{ apt_repositories }}"
   loop_control:
     label: "{{ item.urls | join(' ') if item.urls is not string else item.urls }}"
