@@ -28,7 +28,7 @@
   ansible.builtin.include_tasks: "apt_repositories.yml"
   when:
     - not apt_keys
-    - apt_repositories | > 0
+    - apt_repositories | length > 0
   loop: "{{ apt_repositories }}"
   loop_control:
     label: "{{ item.urls | join(' ') if item.urls is not string else item.urls }}"
